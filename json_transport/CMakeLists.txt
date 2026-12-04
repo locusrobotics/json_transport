@@ -13,7 +13,19 @@ find_package(json_msgs REQUIRED)
 find_package(nlohmann_json REQUIRED)
 find_package(rclcpp REQUIRED)
 
-include_directories(include)
+add_library(${PROJECT_NAME} INTERFACE)
+add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
+target_include_directories(${PROJECT_NAME} INTERFACE
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(${PROJECT_NAME} INTERFACE
+  ${json_msgs_TARGETS}
+  nlohmann_json::nlohmann_json
+  rclcpp::rclcpp
+)
+
+install(TARGETS ${PROJECT_NAME} EXPORT export_${PROJECT_NAME})
 
 install(DIRECTORY include/${PROJECT_NAME}/
   DESTINATION include/${PROJECT_NAME}
@@ -44,12 +56,10 @@ if(BUILD_TESTING)
   )
 
   add_executable(talker_cpp test/talker.cpp)
-  ament_target_dependencies(talker_cpp json_msgs rclcpp)
-  target_link_libraries(talker_cpp nlohmann_json::nlohmann_json)
+  target_link_libraries(talker_cpp PRIVATE ${PROJECT_NAME})
 
   add_executable(test_listener_cpp test/test_listener.cpp)
-  ament_target_dependencies(test_listener_cpp json_msgs rclcpp)
-  target_link_libraries(test_listener_cpp nlohmann_json::nlohmann_json)
+  target_link_libraries(test_listener_cpp PRIVATE ${PROJECT_NAME})
 
   install(TARGETS
     talker_cpp
@@ -63,6 +73,7 @@ if(BUILD_TESTING)
 endif()
 
 ament_export_include_directories(include)
-ament_export_dependencies(json_msgs rclcpp)
+ament_export_targets(export_${PROJECT_NAME})
+ament_export_dependencies(json_msgs nlohmann_json rclcpp)
 
 ament_package()
