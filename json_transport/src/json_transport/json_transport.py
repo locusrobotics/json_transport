@@ -26,7 +26,8 @@
 import json
 
 from json_msgs import msg as json_msg
-from jsonschema import validate, ValidationError
+from jsonschema import validate
+from jsonschema import ValidationError  # noqa: F401 (re-exported by the package)
 
 
 def pack(data):
